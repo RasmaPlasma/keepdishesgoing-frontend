@@ -128,16 +128,16 @@ export type FoodTag =
   | 'HALAL' 
   | 'KOSHER';
 
-export type DishState = 'PUBLISHED' | 'OUT_OF_STOCK' | 'UNPUBLISHED';
+export type DishState = 'PUBLISHED' | 'OUT_OF_STOCK' | 'UNPUBLISHED' | 'DRAFT';
 
 export type OrderState = 
   | 'PENDING_DECISION'
   | 'ACCEPTED' 
   | 'REJECTED' 
-  | 'READY' 
+  | 'READY_FOR_PICKUP' 
   | 'PICKED_UP' 
   | 'DELIVERED' 
-  | 'AUTO_DECLINED';
+  | 'CANCELLED';
 
 export type DayOfWeek = 
   | 'MONDAY' 
@@ -149,6 +149,60 @@ export type DayOfWeek =
   | 'SUNDAY';
 
 export interface User {
+  id: string;
   name: string;
   roles: string[];
+}
+
+export type PriceRange = 'CHEAP' | 'REGULAR' | 'EXPENSIVE' | 'PREMIUM';
+
+export interface PriceRangeEvolutionPoint {
+  recordedAt: string;
+  averageMenuPrice: number;
+  priceRange: PriceRange;
+  priceRangeSymbol: string;
+}
+
+export interface DeliveryEstimate {
+  deliveryTimeMinutes: number;
+  preparationTimeMinutes: number;
+  busynessFactor: number;
+  totalEstimatedMinutes: number;
+}
+
+export function toBackendFoodTag(tag: FoodTag): string {
+  switch (tag) {
+    case 'LACTOSE_FREE': return 'LACTOSE';
+    case 'GLUTEN_FREE': return 'GLUTEN';
+    case 'NUT_FREE': return 'NUTS';
+    case 'FISH': return 'FISH';
+    case 'SHELLFISH': return 'SHELLFISH';
+    case 'EGGS': return 'EGGS';
+    case 'SOY': return 'SOY';
+    case 'VEGAN': return 'VEGAN';
+    case 'VEGETARIAN': return 'VEGETARIAN';
+    case 'HALAL': return 'HALAL';
+    case 'KOSHER': return 'KOSHER';
+    case 'SPICY': return 'SPICY';
+    default: return tag;
+  }
+}
+
+// Map backend FoodTag to frontend FoodTag
+export function toFrontendFoodTag(tag: string): FoodTag {
+  switch (tag) {
+    case 'LACTOSE': return 'LACTOSE_FREE';
+    case 'GLUTEN': return 'GLUTEN_FREE';
+    case 'NUTS': return 'NUT_FREE';
+    case 'FISH': return 'FISH';
+    case 'SHELLFISH': return 'SHELLFISH';
+    case 'EGGS': return 'EGGS';
+    case 'SOY': return 'SOY';
+    case 'VEGAN': return 'VEGAN';
+    case 'VEGETARIAN': return 'VEGETARIAN';
+    case 'HALAL': return 'HALAL';
+    case 'KOSHER': return 'KOSHER';
+    case 'SPICY': return 'SPICY';
+    default: return tag as FoodTag;
+  }
 }

@@ -1,10 +1,10 @@
 import api from './api';
 import type { Order } from '../types/models';
-import type { PlaceOrderRequest, OrderIdResponse } from '../types/requests';
+import type { PlaceOrderRequest, PaymentSessionResponse } from '../types/requests';
 
 export const orderService = {
   placeOrder: (data: PlaceOrderRequest) =>
-    api.post<OrderIdResponse>('/orders', data),
+    api.post<PaymentSessionResponse>('/orders', data),
   
   getOrder: (id: string) =>
     api.get<Order>(`/orders/${id}`),

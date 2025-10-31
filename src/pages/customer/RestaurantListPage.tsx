@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Grid,
   Card,
@@ -11,17 +11,26 @@ import {
   Select,
   MenuItem,
   Chip,
+  Button,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useRestaurants } from '../../hooks/useRestaurants';
+import { useGeolocation } from '../../hooks/useGeolocation';
 import type { Cuisine } from '../../types/models';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage';
+import DeliveryEstimate from '../../components/restaurant/DeliveryEstimate';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
 
 export default function RestaurantListPage() {
   const navigate = useNavigate();
   const { data: restaurants, isLoading, error } = useRestaurants();
   const [selectedCuisine, setSelectedCuisine] = useState<Cuisine | 'ALL'>('ALL');
+  const { coordinates, getLocation } = useGeolocation();
+
+  useEffect(() => {
+    getLocation();
+  }, []);
 
   if (isLoading) return <LoadingSpinner />;
   if (error) return <ErrorMessage message="Failed to load restaurants" />;
@@ -46,9 +55,20 @@ export default function RestaurantListPage() {
 
   return (
     <Box>
-      <Typography variant="h4" gutterBottom>
-        Browse Restaurants
-      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4">
+          Browse Restaurants
+        </Typography>
+        
+        <Button
+          variant="outlined"
+          startIcon={<LocationOnIcon />}
+          onClick={getLocation}
+          size="small"
+        >
+          {coordinates ? 'Update Location' : 'Enable Location'}
+        </Button>
+      </Box>
 
       <Box sx={{ mb: 4 }}>
         <FormControl fullWidth sx={{ maxWidth: 300 }}>
@@ -90,12 +110,18 @@ export default function RestaurantListPage() {
                   {restaurant.address.street} {restaurant.address.number}, {restaurant.address.city}
                 </Typography>
 
-                <Box sx={{ mt: 2, display: 'flex', gap: 1, alignItems: 'center' }}>
+                <Box sx={{ mt: 2, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
                   <Chip label={restaurant.cuisine} size="small" />
                   <Chip
                     label={restaurant.isOpen ? 'Open' : 'Closed'}
                     size="small"
                     color={restaurant.isOpen ? 'success' : 'default'}
+                  />
+                  <DeliveryEstimate
+                    restaurantId={restaurant.restaurantId}
+                    latitude={coordinates?.latitude}
+                    longitude={coordinates?.longitude}
+                    size="small"
                   />
                 </Box>
 

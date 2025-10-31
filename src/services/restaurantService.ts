@@ -23,4 +23,9 @@ export const restaurantService = {
   
   resetStatus: (id: string) => 
     api.post<Restaurant>(`/restaurants/${id}/reset-status`),
+  
+  getDeliveryEstimate: (restaurantId: string, latitude: number, longitude: number) =>
+    api.get<DeliveryEstimate>(`/restaurants/${restaurantId}/delivery-estimate`, {
+      params: { latitude, longitude }
+    }),
 };

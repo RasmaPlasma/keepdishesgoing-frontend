@@ -1,12 +1,12 @@
-import axios from 'axios'
+import api from './api'
 
 export function addAccessTokenToAuthHeader(token: string | undefined) {
-    if (token) axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
+    if (token) api.defaults.headers.common['Authorization'] = `Bearer ${token}`
     else {
         removeAccessTokenFromAuthHeader()
     }
 }
 
 export function removeAccessTokenFromAuthHeader() {
-    delete axios.defaults.headers.common['Authorization']
+    delete api.defaults.headers.common['Authorization']
 }

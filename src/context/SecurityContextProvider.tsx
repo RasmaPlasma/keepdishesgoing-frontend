@@ -1,5 +1,5 @@
 import {type PropsWithChildren, useEffect, useState} from 'react'
-import SecurityContext from './SecurityContext.ts'
+import SecurityContext from './SecurityContext'
 import {addAccessTokenToAuthHeader, removeAccessTokenFromAuthHeader} from '../services/auth'
 import {isExpired} from 'react-jwt'
 import Keycloak from 'keycloak-js'
@@ -62,12 +62,13 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
     function updateUserFromToken() {
         if (!keycloak.idTokenParsed || !keycloak.tokenParsed) return
 
-        const name = keycloak.idTokenParsed.given_name
-        const realmRoles =
-            keycloak.tokenParsed.realm_access?.roles ?? []
+        const userId = keycloak.tokenParsed.sub
+        const displayName = keycloak.idTokenParsed.given_name || keycloak.tokenParsed.preferred_username
+        const realmRoles = keycloak.tokenParsed.realm_access?.roles ?? []
 
         setLoggedInUser({
-            name,
+            id: userId,
+            name: displayName,
             roles: realmRoles,
         })
     }

@@ -1,15 +1,15 @@
 import type { Coordinates, DishType, FoodTag, Cuisine, OpeningHours } from './models';
 
 export interface CreateRestaurantRequest {
+  ownerIdString: string;
   name: string;
-  address: {
-    street: string;
-    houseNumber: string;
-    postalCode: string;
-    city: string;
-    country: string;
-    location: Coordinates;
-  };
+  street: string;
+  number: string;
+  postalCode: string;
+  city: string;
+  country: string;
+  latitude: number;
+  longitude: number;
   contactEmail: string;
   pictureUrls: string[];
   cuisine: Cuisine;
@@ -54,4 +54,21 @@ export interface PlaceOrderRequest {
 
 export interface OrderIdResponse {
   orderId: string;
+}
+
+export interface ScheduleDishPublishRequest {
+  dishIdsToPublish: string[];
+  dishIdsToUnpublish: string[];
+  scheduledTime: string;
+}
+
+export interface BulkPublishResponse {
+  publishedCount: number;
+  message: string;
+}
+
+export interface PaymentSessionResponse {
+  orderId: string;
+  sessionId: string;
+  checkoutUrl: string;
 }

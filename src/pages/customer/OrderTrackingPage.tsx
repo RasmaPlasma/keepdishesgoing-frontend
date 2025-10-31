@@ -26,14 +26,14 @@ const getStepFromState = (state: OrderState): number => {
       return 0;
     case 'ACCEPTED':
       return 1;
-    case 'READY':
+    case 'READY_FOR_PICKUP':
       return 2;
     case 'PICKED_UP':
       return 3;
     case 'DELIVERED':
       return 4;
     case 'REJECTED':
-    case 'AUTO_DECLINED':
+    case 'CANCELLED':
       return -1;
     default:
       return 0;
@@ -46,7 +46,7 @@ const getStepLabel = (state: OrderState): string => {
       return 'Pending';
     case 'ACCEPTED':
       return 'Accepted';
-    case 'READY':
+    case 'READY_FOR_PICKUP':
       return 'Ready for Pickup';
     case 'PICKED_UP':
       return 'Picked Up';
@@ -54,7 +54,7 @@ const getStepLabel = (state: OrderState): string => {
       return 'Delivered';
     case 'REJECTED':
       return 'Rejected';
-    case 'AUTO_DECLINED':
+    case 'CANCELLED':
       return 'Auto Declined';
     default:
       return state;
@@ -70,7 +70,7 @@ export default function OrderTrackingPage() {
   if (!order) return <ErrorMessage message="Order not found" />;
 
   const currentStep = getStepFromState(order.state);
-  const isRejected = order.state === 'REJECTED' || order.state === 'AUTO_DECLINED';
+  const isRejected = order.state === 'REJECTED' || order.state === 'CANCELLED';
 
   const steps = [
     { label: 'Order Placed', time: order.placedAt },

@@ -1,6 +1,6 @@
 import api from './api';
-import { Dish } from '../types/models';
-import { CreateDishRequest, UpdateDishRequest } from '../types/requests';
+import type { Dish } from '../types/models';
+import type { CreateDishRequest, UpdateDishRequest, ScheduleDishPublishRequest, BulkPublishResponse } from '../types/requests';
 
 export const dishService = {
   createDish: (restaurantId: string, data: CreateDishRequest) =>
@@ -20,4 +20,10 @@ export const dishService = {
   
   markInStock: (restaurantId: string, dishId: string) =>
     api.post<Dish>(`/restaurants/${restaurantId}/dishes/${dishId}/mark-in-stock`),
+  
+  publishAllPending: (restaurantId: string) =>
+    api.post<BulkPublishResponse>(`/restaurants/${restaurantId}/dishes/publish-all-pending`),
+  
+  schedulePublish: (restaurantId: string, data: ScheduleDishPublishRequest) =>
+    api.post(`/restaurants/${restaurantId}/dishes/schedule-publish`, data),
 };

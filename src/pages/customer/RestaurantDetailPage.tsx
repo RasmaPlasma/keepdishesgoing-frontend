@@ -20,15 +20,22 @@ import {
 } from '@mui/material';
 
 import { useRestaurant } from '../../hooks/useRestaurant';
+import { usePriceEvolution } from '../../hooks/usePriceEvolution';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage';
+import { toFrontendFoodTag } from '../../types/models';
 import type { DishType, FoodTag } from '../../types/models';
 import BasketDrawer from '../../components/basket/BasketDrawer';
+import PriceEvolutionChart from '../../components/restaurant/PriceEvolutionChart';
 import { useBasket } from '../../hooks/useBasket';
+import DeliveryEstimate from '../../components/restaurant/DeliveryEstimate';
+import { useGeolocation } from '../../hooks/useGeolocation';
 
 export default function RestaurantDetailPage() {
   const { restaurantId } = useParams<{ restaurantId: string }>();
   const { data: restaurant, isLoading, error } = useRestaurant(restaurantId);
+  const { data: priceEvolution, isLoading: evolutionLoading } = usePriceEvolution(restaurantId);
+  const { coordinates, getLocation } = useGeolocation();
   const [selectedType, setSelectedType] = useState<DishType | 'ALL'>('ALL');
   const [selectedTags, setSelectedTags] = useState<FoodTag[]>([]);
   const [sortBy, setSortBy] = useState<'name' | 'price'>('name');
@@ -42,6 +49,10 @@ export default function RestaurantDetailPage() {
     currentRestaurantId, 
     updateItemAvailability 
   } = useBasket();
+
+  useEffect(() => {
+    getLocation();
+  }, []);
 
   useEffect(() => {
     if (!restaurant || items.length === 0) return;
@@ -65,7 +76,8 @@ export default function RestaurantDetailPage() {
     .filter(dish => selectedType === 'ALL' || dish.published?.type === selectedType)
     .filter(dish => {
       if (selectedTags.length === 0) return true;
-      return selectedTags.every(tag => dish.published?.foodTags.includes(tag));
+      const frontendTags = (dish.published?.foodTags ?? []).map(toFrontendFoodTag);
+      return selectedTags.every(tag => frontendTags.includes(tag));
     })
     .sort((a, b) => {
       if (sortBy === 'name') {
@@ -97,6 +109,7 @@ export default function RestaurantDetailPage() {
   };
 
   const isDifferentRestaurant = currentRestaurantId && currentRestaurantId !== restaurantId;
+  const showPriceEvolution = priceEvolution && priceEvolution.length > 1;
 
   return (
     <Box>
@@ -126,11 +139,18 @@ export default function RestaurantDetailPage() {
               <Typography variant="body2" color="text.secondary">
                 {restaurant.contactEmail}
               </Typography>
-              <Box sx={{ mt: 2, display: 'flex', gap: 1 }}>
+              <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                 <Chip label={restaurant.cuisine} />
                 <Chip
                   label={restaurant.isOpen ? 'Open' : 'Closed'}
                   color={restaurant.isOpen ? 'success' : 'default'}
+                />
+                <DeliveryEstimate
+                  restaurantId={restaurant.restaurantId}
+                  latitude={coordinates?.latitude}
+                  longitude={coordinates?.longitude}
+                  variant="outlined"
+                  size="medium"
                 />
               </Box>
             </Box>
@@ -144,6 +164,13 @@ export default function RestaurantDetailPage() {
           </Box>
         </CardContent>
       </Card>
+
+      {/* Price Evolution Chart */}
+      {showPriceEvolution && !evolutionLoading && (
+        <Box sx={{ mb: 4 }}>
+          <PriceEvolutionChart data={priceEvolution} />
+        </Box>
+      )}
 
       <Box sx={{ mb: 3 }}>
         <Grid container spacing={2}>
