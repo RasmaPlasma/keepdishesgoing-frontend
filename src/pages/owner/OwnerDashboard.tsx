@@ -74,7 +74,6 @@ export default function OwnerDashboard() {
       </Alert>
 
       <Grid container spacing={3}>
-        {/* Restaurant Status Card */}
         <Grid item xs={12} md={4}>
           <Card>
             <CardContent>
@@ -111,7 +110,6 @@ export default function OwnerDashboard() {
           </Card>
         </Grid>
 
-        {/* Dishes Card */}
         <Grid item xs={12} md={4}>
           <Card>
             <CardContent>
@@ -146,7 +144,6 @@ export default function OwnerDashboard() {
           </Card>
         </Grid>
 
-        {/* Orders Card */}
         <Grid item xs={12} md={4}>
           <Card>
             <CardContent>
@@ -170,7 +167,6 @@ export default function OwnerDashboard() {
           </Card>
         </Grid>
 
-        {/* Restaurant Info Card */}
         <Grid item xs={12}>
           <Paper sx={{ p: 3 }}>
             <Typography variant="h6" gutterBottom>

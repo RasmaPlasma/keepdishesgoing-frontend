@@ -188,7 +188,6 @@ export function toBackendFoodTag(tag: FoodTag): string {
   }
 }
 
-// Map backend FoodTag to frontend FoodTag
 export function toFrontendFoodTag(tag: string): FoodTag {
   switch (tag) {
     case 'LACTOSE': return 'LACTOSE_FREE';

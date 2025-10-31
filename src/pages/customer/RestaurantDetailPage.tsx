@@ -165,7 +165,6 @@ export default function RestaurantDetailPage() {
         </CardContent>
       </Card>
 
-      {/* Price Evolution Chart */}
       {showPriceEvolution && !evolutionLoading && (
         <Box sx={{ mb: 4 }}>
           <PriceEvolutionChart data={priceEvolution} />
